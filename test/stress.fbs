@@ -1,0 +1,64 @@
+namespace Stress.Test;
+
+file_identifier "STRS";
+
+enum SignedMode : byte {
+  Neg = -2,
+  Zero = 0,
+  Pos = 5
+}
+
+struct PackedMetrics {
+  flag: ubyte;
+  big: ulong;
+  ratio: double;
+  small: short;
+}
+
+struct Envelope {
+  head: PackedMetrics;
+  count: uint;
+}
+
+table Empty {}
+
+table KeywordAndDeprecated {
+  old_field: int (deprecated);
+  type: int = 7;
+  align: bool = true;
+  label: string (required);
+  error: ulong = 99;
+}
+
+table TreeNode {
+  label: string (required);
+  weight: double = 1.0;
+  next: TreeNode;
+  children: [TreeNode];
+}
+
+table Leaf {
+  id: ulong;
+  metrics: Envelope;
+  tags: [string];
+  bytes: [ubyte];
+  mode: SignedMode = Neg;
+}
+
+union Payload {
+  Leaf,
+  TreeNode,
+  Empty
+}
+
+table StressRoot {
+  seq: ulong;
+  empty: Empty;
+  kw: KeywordAndDeprecated;
+  tree: TreeNode;
+  items: [Payload];
+  metrics_vec: [Envelope];
+  signed_vec: [SignedMode];
+}
+
+root_type StressRoot;

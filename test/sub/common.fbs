@@ -1,0 +1,22 @@
+namespace Common;
+
+enum Perm : ubyte (bit_flags) {
+  Read = 0,
+  Write,
+  Exec = 3,
+}
+
+struct Node (force_align: 16) {
+  coords: [float:3];
+  tag: ubyte;
+}
+
+struct Block {
+  nodes: [Node:2];
+  active: bool;
+}
+
+table Record {
+  k: string (key);
+  val: ulong;
+}

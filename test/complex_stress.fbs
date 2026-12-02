@@ -1,0 +1,53 @@
+include "sub/common.fbs";
+
+namespace App;
+
+file_identifier "CMPX";
+
+struct Node {
+  id: uint;
+}
+
+table Payload {
+  label: string (key);
+  score: int = -42;
+}
+
+table NumKeyed {
+  id: ulong (id: 0, key);
+  tag: ubyte (id: 2);
+  note: string (id: 1);
+}
+
+union AnyItem {
+  payload: Payload = 1,
+  pos: Common.Node = 2,
+  text: string = 3,
+}
+
+table ComplexRoot {
+  a_node: Common.Node;
+  b_node: Node;
+  block: Common.Block;
+  opt_hp: short = null;
+  opt_perm: Common.Perm = null;
+  perms: Common.Perm = "Read Exec";
+  ratio: float = 1.5f;
+  pos_inf: double = inf;
+  neg_inf: double = -inf;
+  missing: float = nan;
+  aligned_bytes: [ubyte] (force_align: 16, flexbuffer);
+  nested_buf: [ubyte] (nested_flatbuffer: "Payload");
+  name_hash: uint (hash: "fnv1a_32");
+  item: AnyItem;
+  items: [AnyItem];
+  records: [Common.Record];
+  payloads: [Payload];
+  num_keyed: [NumKeyed];
+}
+
+rpc_service Storage {
+  Put(ComplexRoot):Payload (streaming: "client", idempotent);
+}
+
+root_type ComplexRoot;

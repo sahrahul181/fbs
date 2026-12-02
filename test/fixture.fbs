@@ -1,0 +1,37 @@
+namespace test.Sub;
+
+enum struct : ubyte (bit_flags) {
+  Read = 0,
+  Write,
+  Exec = 3,
+}
+
+struct align (force_align: 16) {
+  coords: [float:3];
+  mask: struct;
+}
+
+table error {
+  k: string (key);
+  val: int = 7;
+}
+
+union type {
+  err: error = 1,
+  aln: align = 2,
+  txt: string = 3,
+}
+
+namespace;
+
+file_identifier "FIXT";
+
+table GlobalFixture {
+  flags: test.Sub.struct = "Read Exec";
+  u: test.Sub.type;
+  items: [test.Sub.type];
+  sorted: [test.Sub.error];
+  s: test.Sub.align;
+}
+
+root_type GlobalFixture;

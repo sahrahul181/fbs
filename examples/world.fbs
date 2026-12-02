@@ -1,0 +1,67 @@
+namespace Game.World;
+
+file_identifier "GMWD";
+
+enum Color : ubyte {
+  Red = 1,
+  Green = 2,
+  Blue = 4
+}
+
+struct Vec3 {
+  x: float;
+  y: float;
+  z: float;
+}
+
+struct Transform {
+  pos: Vec3;
+  rot: float;
+  scale: Vec3;
+}
+
+table Weapon {
+  name: string (required);
+  damage: short = 25;
+}
+
+table Stat {
+  name: string (required);
+  value: int = 10;
+}
+
+table Monster {
+  pos: Vec3;
+  mana: short = 150;
+  hp: short = 100;
+  name: string (required);
+  friendly: bool = false;
+  inventory: [ubyte];
+  color: Color = Blue;
+  weapons: [Weapon];
+  path: [Vec3];
+  stats: [Stat];
+  transform: Transform;
+}
+
+table Chest {
+  id: uint;
+  loot: [string];
+}
+
+union Entity {
+  Monster,
+  Weapon,
+  Chest
+}
+
+table World {
+  id: ulong;
+  name: string (required);
+  root_entity: Entity;
+  entities: [Entity];
+  grid: [Vec3];
+  flags: [bool];
+}
+
+root_type World;
